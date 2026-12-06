@@ -119,15 +119,26 @@ jobs:
         shell: bash
         run: |
           chmod +x scripts/build_release_app.sh
-          OUT_DIR="$PWD/build/release" ./scripts/build_release_app.sh
-          sha256sum "build/release/usb_iso_mount-${APP_VERSION}-windows-x64.zip" \
-            | tee build/release/SHA256SUMS-windows-app.txt
+          # LNK1327 / mt.exe can flake on hosted Windows runners; retry a few times.
+          for attempt in 1 2 3; do
+            echo "Windows GUI build attempt ${attempt}"
+            rm -rf app/build/windows build/release/usb_iso_mount-* || true
+            if OUT_DIR="$PWD/build/release" ./scripts/build_release_app.sh; then
+              sha256sum "build/release/usb_iso_mount-${APP_VERSION}-windows-x64.zip" \
+                | tee build/release/SHA256SUMS-windows-app.txt
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "Windows GUI build failed after retries" >&2
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: app-windows
           path: |
             build/release/usb_iso_mount-*-windows-x64.zip
             build/release/SHA256SUMS-windows-app.txt
+          if-no-files-found: ignore
 
   app-macos:
     name: GUI (macOS)
@@ -162,7 +173,8 @@ jobs:
     name: Attach assets to GitHub Release
     needs: [cli-linux, cli-windows, cli-macos, app-windows, app-macos]
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' || inputs.tag != ''
+    # Publish whatever succeeded even if one platform job failed.
+    if: always() && (github.event_name == 'push' || inputs.tag != '')
     steps:
       - uses: actions/checkout@v4
       - name: Resolve tag
@@ -176,13 +188,18 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+          merge-multiple: true
       - name: Upload release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ steps.tag.outputs.name }}"
           shopt -s nullglob
-          files=(artifacts/**/*.tar.gz artifacts/**/*.zip artifacts/**/SHA256SUMS*.txt)
+          files=(artifacts/*.tar.gz artifacts/*.zip artifacts/SHA256SUMS*.txt)
+          if [[ ${#files[@]} -eq 0 ]]; then
+            # download-artifact may nest by job name when merge-multiple is unsupported.
+            files=(artifacts/**/*.tar.gz artifacts/**/*.zip artifacts/**/SHA256SUMS*.txt)
+          fi
           if [[ ${#files[@]} -eq 0 ]]; then
             echo "No artifacts found" >&2
             exit 1
@@ -192,14 +209,7 @@ jobs:
             gh release create "$TAG" "${files[@]}" \
               -R "$GITHUB_REPOSITORY" \
               --title "USB ISO Mount $TAG" \
-              --notes-file - <<EOF
-          Production builds for USB ISO Mount.
-
-          - **CLI** \`usb_iso\` — macOS, Windows, Linux (best-effort)
-          - **GUI** — macOS and Windows Flutter desktop (\`usb_iso_mount\`)
-
-          See [final/DOWNLOADS.md](https://github.com/ujjwaljha/USB-ISO-Mount/blob/main/final/DOWNLOADS.md) for links and checksums.
-          EOF
+              --generate-notes
           else
             gh release upload "$TAG" "${files[@]}" -R "$GITHUB_REPOSITORY" --clobber
           fi

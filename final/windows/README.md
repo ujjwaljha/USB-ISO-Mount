@@ -4,20 +4,15 @@
 
 ## Downloads
 
-Assets are attached to [release v1.3.1](https://github.com/ujjwaljha/USB-ISO-Mount/releases/tag/v1.3.1) after the Windows CI jobs finish:
+| Product | Asset | SHA-256 |
+| --- | --- | --- |
+| CLI | [usb_iso-1.3.1-windows-x64.zip](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-windows-x64.zip) | `93880d6c25be7e39cbed4188756b3a473909cf2abcb5ad208f65fdf8a9494625` |
+| GUI | [usb_iso_mount-0.1.0-windows-x64.zip](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso_mount-0.1.0-windows-x64.zip) | published when the Windows GUI CI job succeeds |
 
-| Product | Expected asset |
-| --- | --- |
-| CLI | [usb_iso-1.3.1-windows-x64.zip](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-windows-x64.zip) |
-| GUI | [usb_iso_mount-0.1.0-windows-x64.zip](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso_mount-0.1.0-windows-x64.zip) |
-
-These cannot be produced on the Linux Cloud Agent host (Dart AOT and Flutter desktop require a Windows runner). Use [`.github/workflows/release.yml`](../../.github/workflows/release.yml) or build locally:
+These are built on `windows-latest` GitHub Actions (not on the Linux packaging host). Local rebuild:
 
 ```powershell
-# CLI
 bash ./scripts/build_release_cli.sh
-
-# GUI (Flutter on PATH)
 bash ./scripts/build_release_app.sh
 ```
 

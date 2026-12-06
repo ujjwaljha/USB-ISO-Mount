@@ -2,22 +2,13 @@
 
 **Supported products:** Flutter GUI (`USB ISO Mount.app`) and CLI (`usb_iso`).
 
-## Downloads
+## Downloads (arm64 — GitHub `macos-latest`)
 
-Assets are attached to [release v1.3.1](https://github.com/ujjwaljha/USB-ISO-Mount/releases/tag/v1.3.1) after the macOS CI jobs finish:
+| Product | Asset | SHA-256 |
+| --- | --- | --- |
+| CLI | [usb_iso-1.3.1-macos-arm64.tar.gz](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-macos-arm64.tar.gz) | `efa386eee6a925daad79245f9527972f0daaa7197f1dac1e2b38a18b48b0f2c8` |
+| GUI | [usb_iso_mount-0.1.0-macos-arm64.zip](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso_mount-0.1.0-macos-arm64.zip) | `4c0d7c3d67b70f85b5573e898673841e8533f2803d7daaa44307af3b5ec9559b` |
 
-| Product | Expected asset pattern |
-| --- | --- |
-| CLI | `usb_iso-1.3.1-macos-arm64.tar.gz` or `usb_iso-1.3.1-macos-x64.tar.gz` |
-| GUI | `usb_iso_mount-0.1.0-macos-arm64.zip` or `usb_iso_mount-0.1.0-macos-x64.zip` |
-
-Browse the [release page](https://github.com/ujjwaljha/USB-ISO-Mount/releases/tag/v1.3.1) for the arch that matches your Mac.
-
-These cannot be produced on the Linux Cloud Agent host (Dart AOT and Flutter desktop require a macOS runner). Use [`.github/workflows/release.yml`](../../.github/workflows/release.yml) or build locally:
-
-```bash
-./scripts/build_release_cli.sh
-./scripts/build_release_app.sh
-```
+Intel Macs: run the release workflow on an `macos-13`/`x64` runner, or build locally with `./scripts/build_release_*.sh`.
 
 Optional: `brew install wimlib` for large Windows installer WIMs.

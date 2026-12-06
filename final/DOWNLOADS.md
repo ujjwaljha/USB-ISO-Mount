@@ -4,17 +4,17 @@ Production builds for **USB ISO Mount**. Binaries are published as [GitHub Relea
 
 **Current release:** [v1.3.1](https://github.com/ujjwaljha/USB-ISO-Mount/releases/tag/v1.3.1)
 
-| Platform | Product | Status | Download |
-| --- | --- | --- | --- |
-| Linux x64 | CLI (`usb_iso`) | Built here | [usb_iso-1.3.1-linux-x64.tar.gz](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-linux-x64.tar.gz) |
-| Linux arm64 | CLI (`usb_iso`) | Cross-built here | [usb_iso-1.3.1-linux-arm64.tar.gz](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-linux-arm64.tar.gz) |
-| Linux arm | CLI (`usb_iso`) | Cross-built here | [usb_iso-1.3.1-linux-arm.tar.gz](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-linux-arm.tar.gz) |
-| Windows x64 | CLI (`usb_iso`) | CI / native Windows | [usb_iso-1.3.1-windows-x64.zip](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-windows-x64.zip) |
-| Windows x64 | GUI (`USBISOMount`) | CI / native Windows | [usb_iso_mount-0.1.0-windows-x64.zip](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso_mount-0.1.0-windows-x64.zip) |
-| macOS arm64 / x64 | CLI (`usb_iso`) | CI / native macOS | [Release assets](https://github.com/ujjwaljha/USB-ISO-Mount/releases/tag/v1.3.1) (`usb_iso-1.3.1-macos-*.tar.gz`) |
-| macOS arm64 / x64 | GUI (`USB ISO Mount.app`) | CI / native macOS | [Release assets](https://github.com/ujjwaljha/USB-ISO-Mount/releases/tag/v1.3.1) (`usb_iso_mount-0.1.0-macos-*.zip`) |
+| Platform | Product | Status | Download | SHA-256 |
+| --- | --- | --- | --- | --- |
+| Linux x64 | CLI (`usb_iso`) | Published | [usb_iso-1.3.1-linux-x64.tar.gz](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-linux-x64.tar.gz) | `86a9c121711ba8434ddac5e03cade66f7431eb26e3ed51c2bcecd0bc7600aff7` |
+| Linux arm64 | CLI (`usb_iso`) | Published | [usb_iso-1.3.1-linux-arm64.tar.gz](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-linux-arm64.tar.gz) | `aa310a27e6db14fdd0fcd090800092d4cfb7f33609fee36c1efe80be49ae19e9` |
+| Linux arm | CLI (`usb_iso`) | Published | [usb_iso-1.3.1-linux-arm.tar.gz](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-linux-arm.tar.gz) | `9e8636efbbbd4d33c63c5bba73873df71ec6d8c3a3c8cf85e428b4ef4434819d` |
+| Windows x64 | CLI (`usb_iso`) | Published | [usb_iso-1.3.1-windows-x64.zip](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-windows-x64.zip) | `93880d6c25be7e39cbed4188756b3a473909cf2abcb5ad208f65fdf8a9494625` |
+| Windows x64 | GUI (`USBISOMount`) | Pending retry | [release page](https://github.com/ujjwaljha/USB-ISO-Mount/releases/tag/v1.3.1) (`usb_iso_mount-0.1.0-windows-x64.zip` when available) | — |
+| macOS arm64 | CLI (`usb_iso`) | Published | [usb_iso-1.3.1-macos-arm64.tar.gz](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-macos-arm64.tar.gz) | `efa386eee6a925daad79245f9527972f0daaa7197f1dac1e2b38a18b48b0f2c8` |
+| macOS arm64 | GUI (`USB ISO Mount.app`) | Published | [usb_iso_mount-0.1.0-macos-arm64.zip](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso_mount-0.1.0-macos-arm64.zip) | `4c0d7c3d67b70f85b5573e898673841e8533f2803d7daaa44307af3b5ec9559b` |
 
-Linux CLI SHA-256 checksums are also listed in [`final/linux/SHA256SUMS.txt`](linux/SHA256SUMS.txt). Combined checksum files for CI-built assets are attached to the same release when the [Release builds](../.github/workflows/release.yml) workflow finishes.
+Checksum files on the release: `SHA256SUMS-linux.txt`, `SHA256SUMS-windows-cli.txt`, `SHA256SUMS-macos-cli.txt`, `SHA256SUMS-macos-app.txt`. Linux sums are also in [`final/linux/SHA256SUMS.txt`](linux/SHA256SUMS.txt).
 
 ## Supported platforms (project)
 
@@ -25,17 +25,12 @@ Linux CLI SHA-256 checksums are also listed in [`final/linux/SHA256SUMS.txt`](li
 
 ## What this environment could build
 
-This Cloud Agent runs on **Linux x64**. Dart AOT can cross-compile other **Linux** architectures from that host, but **not** Windows or macOS executables. Flutter desktop apps also require a native macOS or Windows runner.
+This packaging run used a **Linux x64** host for native/cross Linux CLI binaries. Windows and macOS packages were produced on GitHub Actions runners (`windows-latest` / `macos-latest`).
 
-- **Shipped now:** Linux CLI packages (x64, arm64, arm) on the `v1.3.1` release.
-- **Shipped via CI after merge / tag workflow:** Windows CLI + GUI, macOS CLI + GUI (see `.github/workflows/release.yml`).
-- Until those CI assets appear, build on a Windows or macOS machine:
+- **Shipped:** Linux CLI (x64/arm64/arm), Windows CLI, macOS CLI + GUI.
+- **Windows GUI:** first CI attempt failed with MSVC `LNK1327` / `mt.exe` (known flaky linker/manifest step). Workflow retries that job; until the zip appears, build on a Windows machine with Flutter:
 
 ```bash
-# CLI
-./scripts/build_release_cli.sh
-
-# GUI (macOS or Windows host with Flutter)
 ./scripts/build_release_app.sh
 ```
 
@@ -53,9 +48,13 @@ sudo ./usb_iso make --iso /path/to.iso --disk sdX --yes
 
 Optional packages: `wimtools`, `parted`, `dosfstools`, `exfatprogs`.
 
-**Windows / macOS**
+**Windows CLI**
 
-Download the matching zip/tarball from the release page, extract, and run the CLI elevated (Windows Administrator / macOS password or authopen prompts as documented in the root README). For the GUI, launch `USBISOMount.exe` (Windows) or `USB ISO Mount.app` (macOS).
+Extract `usb_iso-1.3.1-windows-x64.zip` and run `usb_iso.exe` from an Administrator terminal.
+
+**macOS**
+
+Extract the CLI tarball or GUI zip from the release. Optional: `brew install wimlib` for large Windows installer WIMs.
 
 ## Layout in this folder
 
