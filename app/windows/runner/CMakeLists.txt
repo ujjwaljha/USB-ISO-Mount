@@ -14,13 +14,15 @@ add_executable(${BINARY_NAME} WIN32
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
   "Runner.rc"
 )
-# Embed the UAC/DPI manifest via the .rc file (RT_MANIFEST) instead of listing
-# runner.exe.manifest as a source. Listing it as a source makes MSVC invoke
-# mt.exe at link time, which flakes with LNK1327 on some CI hosts.
+# Embed the UAC/DPI manifest via Runner.rc (RT_MANIFEST) and disable the
+# linker's separate mt.exe manifest pass. Listing runner.exe.manifest as a
+# source flakes with LNK1327 on some CI hosts; leaving both RC + linker
+# manifests enabled fails with CVT1100 duplicate MANIFEST.
 
 # Apply the standard set of build settings. This can be removed for applications
 # that need different build settings.
 apply_standard_settings(${BINARY_NAME})
+set_property(TARGET ${BINARY_NAME} APPEND_STRING PROPERTY LINK_FLAGS " /MANIFEST:NO")
 
 # Add preprocessor definitions for the build version.
 target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION=\"${FLUTTER_VERSION}\"")
