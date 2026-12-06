@@ -13,8 +13,10 @@ add_executable(${BINARY_NAME} WIN32
   "win32_window.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
   "Runner.rc"
-  "runner.exe.manifest"
 )
+# Embed the UAC/DPI manifest via the .rc file (RT_MANIFEST) instead of listing
+# runner.exe.manifest as a source. Listing it as a source makes MSVC invoke
+# mt.exe at link time, which flakes with LNK1327 on some CI hosts.
 
 # Apply the standard set of build settings. This can be removed for applications
 # that need different build settings.
