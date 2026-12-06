@@ -1,0 +1,232 @@
+name: Release builds
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to attach assets to (e.g. v1.3.1). Leave empty to only upload workflow artifacts.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+env:
+  CLI_VERSION: '1.3.2'
+  APP_VERSION: '0.1.1'
+
+jobs:
+  cli-linux:
+    name: CLI (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.14.2
+      - name: Build Linux CLI packages
+        run: |
+          chmod +x scripts/build_release_cli.sh
+          OUT_DIR="$PWD/build/release" ./scripts/build_release_cli.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-linux
+          path: |
+            build/release/usb_iso-*.tar.gz
+            build/release/SHA256SUMS.txt
+
+  cli-windows:
+    name: CLI (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.14.2
+      - name: Build Windows CLI
+        shell: bash
+        run: |
+          mkdir -p build/release
+          cd packages/usb_iso_cli
+          dart pub get
+          dart compile exe bin/usb_iso_cli.dart -o ../../build/release/usb_iso-windows-x64.exe
+          STAGE="usb_iso-${CLI_VERSION}-windows-x64"
+          mkdir -p "../../build/release/$STAGE"
+          cp ../../build/release/usb_iso-windows-x64.exe "../../build/release/$STAGE/usb_iso.exe"
+          cat > "../../build/release/$STAGE/README.txt" <<EOF
+          USB ISO Mount CLI ${CLI_VERSION} (Windows x64)
+
+          Run from an Administrator PowerShell when writing a USB:
+
+            .\\usb_iso.exe list
+            .\\usb_iso.exe make --iso C:\\iso\\Win11.iso --disk 2 --yes
+
+          Source: https://github.com/ujjwaljha/USB-ISO-Mount
+          EOF
+          # Strip accidental leading spaces from the heredoc on Actions runners.
+          sed -i 's/^[[:space:]]*//' "../../build/release/$STAGE/README.txt"
+          cd ../../build/release
+          powershell.exe -NoProfile -Command "Compress-Archive -Path '$STAGE' -DestinationPath '$STAGE.zip' -Force"
+          sha256sum "$STAGE.zip" | tee SHA256SUMS-windows-cli.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-windows
+          path: |
+            build/release/usb_iso-*-windows-x64.zip
+            build/release/SHA256SUMS-windows-cli.txt
+
+  cli-macos:
+    name: CLI (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.14.2
+      - name: Build macOS CLI
+        run: |
+          chmod +x scripts/build_release_cli.sh
+          OUT_DIR="$PWD/build/release" CROSS_LINUX=0 ./scripts/build_release_cli.sh
+          ARCH="$(uname -m)"
+          case "$ARCH" in
+            arm64|aarch64) A=arm64 ;;
+            *) A=x64 ;;
+          esac
+          sha256sum "build/release/usb_iso-${CLI_VERSION}-macos-${A}.tar.gz" \
+            | tee build/release/SHA256SUMS-macos-cli.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-macos
+          path: |
+            build/release/usb_iso-*-macos-*.tar.gz
+            build/release/SHA256SUMS-macos-cli.txt
+
+  app-windows:
+    name: GUI (Windows)
+    runs-on: windows-2022
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.2'
+      - name: Soften Defender interference for mt.exe
+        shell: powershell
+        run: |
+          # LNK1327 / mt.exe often flakes when realtime scanning locks build outputs.
+          try { Set-MpPreference -DisableRealtimeMonitoring $true } catch { Write-Host $_ }
+          $paths = @(
+            "$env:GITHUB_WORKSPACE",
+            "$env:LOCALAPPDATA\Pub\Cache",
+            "$env:FLUTTER_ROOT"
+          )
+          foreach ($p in $paths) {
+            if ($p) {
+              try { Add-MpPreference -ExclusionPath $p } catch { Write-Host $_ }
+            }
+          }
+      - name: Enable Windows desktop
+        run: flutter config --enable-windows-desktop
+      - name: Build Windows GUI
+        shell: bash
+        run: |
+          chmod +x scripts/build_release_app.sh
+          # LNK1327 / mt.exe can flake on hosted Windows runners; retry a few times.
+          for attempt in 1 2 3 4; do
+            echo "Windows GUI build attempt ${attempt}"
+            rm -rf app/build/windows build/release/usb_iso_mount-* || true
+            if OUT_DIR="$PWD/build/release" ./scripts/build_release_app.sh; then
+              sha256sum "build/release/usb_iso_mount-${APP_VERSION}-windows-x64.zip" \
+                | tee build/release/SHA256SUMS-windows-app.txt
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "Windows GUI build failed after retries (non-blocking)." >&2
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: app-windows
+          path: |
+            build/release/usb_iso_mount-*-windows-x64.zip
+            build/release/SHA256SUMS-windows-app.txt
+          if-no-files-found: ignore
+
+  app-macos:
+    name: GUI (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.2'
+      - name: Enable macOS desktop
+        run: flutter config --enable-macos-desktop
+      - name: Build macOS GUI
+        run: |
+          chmod +x scripts/build_release_app.sh
+          OUT_DIR="$PWD/build/release" ./scripts/build_release_app.sh
+          ARCH="$(uname -m)"
+          case "$ARCH" in
+            arm64|aarch64) A=arm64 ;;
+            *) A=x64 ;;
+          esac
+          sha256sum "build/release/usb_iso_mount-${APP_VERSION}-macos-${A}.zip" \
+            | tee build/release/SHA256SUMS-macos-app.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-macos
+          path: |
+            build/release/usb_iso_mount-*-macos-*.zip
+            build/release/SHA256SUMS-macos-app.txt
+
+  publish:
+    name: Attach assets to GitHub Release
+    needs: [cli-linux, cli-windows, cli-macos, app-windows, app-macos]
+    runs-on: ubuntu-latest
+    # Publish whatever succeeded even if one platform job failed.
+    if: always() && (github.event_name == 'push' || inputs.tag != '')
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve tag
+        id: tag
+        run: |
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            echo "name=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.tag.outputs.name }}"
+          shopt -s nullglob
+          files=(artifacts/*.tar.gz artifacts/*.zip artifacts/SHA256SUMS*.txt)
+          if [[ ${#files[@]} -eq 0 ]]; then
+            # download-artifact may nest by job name when merge-multiple is unsupported.
+            files=(artifacts/**/*.tar.gz artifacts/**/*.zip artifacts/**/SHA256SUMS*.txt)
+          fi
+          if [[ ${#files[@]} -eq 0 ]]; then
+            echo "No artifacts found" >&2
+            exit 1
+          fi
+          # Create the release if missing (tag push), otherwise upload to existing.
+          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" "${files[@]}" \
+              -R "$GITHUB_REPOSITORY" \
+              --title "USB ISO Mount $TAG" \
+              --generate-notes
+          else
+            gh release upload "$TAG" "${files[@]}" -R "$GITHUB_REPOSITORY" --clobber
+          fi

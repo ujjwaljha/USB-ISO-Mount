@@ -1,0 +1,3 @@
+097b35b6f8b6a4b20126087f776becf9bc10c19b1a1569951d08808b37eea960  usb_iso-1.3.2-linux-arm64.tar.gz
+d6c3e72c7cae3e74999b31a5028e7062de15f6c6e95f26b024321002a63f4cbb  usb_iso-1.3.2-linux-arm.tar.gz
+15768df9be0776470a5849fccb505dbe6cc078a29130ea7d1cb6fce508ba523f  usb_iso-1.3.2-linux-x64.tar.gz

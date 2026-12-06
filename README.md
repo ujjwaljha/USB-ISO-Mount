@@ -150,11 +150,29 @@ powershell -File scripts/windows_first_run.ps1 -Iso C:\iso\Win11.iso -SecondIso 
 
 With `-SecondIso` the script runs the multiboot dry-run from step 7 and then the `add` / `refresh` dry-runs from step 8 against the same disk (those two are expected to fail until the stick has actually been written as multiboot).
 
+## Downloads
+
+Production builds (release/optimized) are published on GitHub Releases. Start here:
+
+- **[final/DOWNLOADS.md](final/DOWNLOADS.md)** — download links, checksums, and platform notes
+- **[Releases](https://github.com/ujjwaljha/USB-ISO-Mount/releases)** — binary assets (`v1.3.2` and newer)
+
+| Platform | CLI | GUI |
+| --- | --- | --- |
+| Linux | [download](final/linux/README.md) | — (not supported) |
+| Windows | [download](final/windows/README.md) | [download](final/windows/README.md) |
+| macOS | [download](final/macos/README.md) | [download](final/macos/README.md) |
+
+Rebuild locally with `./scripts/build_release_cli.sh` and (on macOS/Windows) `./scripts/build_release_app.sh`. CI packaging is defined in [`.github/workflows/release.yml`](.github/workflows/release.yml).
+
 ## Repository layout
 
 - [`app/`](app/) — Flutter desktop GUI (macOS and Windows)
 - [`packages/usb_iso_core`](packages/usb_iso_core/) — USB detection, ISO mount, write pipeline (includes a GPLv3 GRUB EFI image under `lib/src/assets/grub/`)
 - [`packages/usb_iso_cli`](packages/usb_iso_cli/) — `usb_iso` CLI (macOS, Windows; Linux best-effort)
+- [`final/`](final/) — production download index and per-platform notes (binaries live on Releases)
+- [`branding/`](branding/) — app icon master artwork (USB + ISO mark)
+- [`scripts/`](scripts/) — GRUB rebuild, Windows first-run helper, and release packaging scripts
 
 ## Safety
 

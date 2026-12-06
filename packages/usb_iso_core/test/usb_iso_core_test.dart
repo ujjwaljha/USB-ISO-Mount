@@ -879,6 +879,13 @@ image-type      : read/write
       expect(script, contains('inp.read(chunk_size)'));
     });
 
+    test('treats F_FULLFSYNC failures as best-effort', () {
+      final script = macosAuthopenRawWritePython();
+      expect(script, contains('F_FULLFSYNC'));
+      expect(script, contains('except OSError:'));
+      expect(script, contains('os.fsync(out.fileno())'));
+    });
+
     test('is valid Python', () {
       const python = '/usr/bin/python3';
       if (!File(python).existsSync()) {

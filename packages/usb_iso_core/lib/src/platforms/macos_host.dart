@@ -910,10 +910,19 @@ try:
             with open(progress_path, "w") as progress:
                 progress.write(str(min(written, total)))
     out.flush()
-    if hasattr(fcntl, "F_FULLFSYNC"):
-        fcntl.fcntl(out.fileno(), fcntl.F_FULLFSYNC)
-    else:
-        os.fsync(out.fileno())
+    # authopen's raw-disk FD often rejects F_FULLFSYNC with ENOTTY
+    # (errno 25). Fall back to fsync, then continue — flushDisk() runs
+    # `sync` after this script returns.
+    try:
+        if hasattr(fcntl, "F_FULLFSYNC"):
+            fcntl.fcntl(out.fileno(), fcntl.F_FULLFSYNC)
+        else:
+            os.fsync(out.fileno())
+    except OSError:
+        try:
+            os.fsync(out.fileno())
+        except OSError:
+            pass
 finally:
     out.close()
     try:

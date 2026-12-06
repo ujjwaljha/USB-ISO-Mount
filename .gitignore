@@ -13,3 +13,12 @@ coverage/
 .flutter-plugins
 .flutter-plugins-dependencies
 **/doc/api/
+
+# Keep final/ docs; never commit large release binaries into git.
+final/**/*.tar.gz
+final/**/*.zip
+final/**/usb_iso
+final/**/usb_iso.exe
+final/**/*.app/
+final/**/USBISOMount.exe
+final/**/*.exe

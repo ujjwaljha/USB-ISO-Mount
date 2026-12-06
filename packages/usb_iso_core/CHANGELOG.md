@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1
+
+- macOS raw ISO write: ignore `F_FULLFSYNC` / `fsync` ENOTTY on the
+  authopen disk FD so a finished write is not reported as a failure
+
 ## 1.4.0
 
 - Fedora-family ISOs are told apart: Live media boots with
