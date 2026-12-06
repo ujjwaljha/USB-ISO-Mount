@@ -15,8 +15,8 @@ permissions:
   contents: write
 
 env:
-  CLI_VERSION: '1.3.1'
-  APP_VERSION: '0.1.0'
+  CLI_VERSION: '1.3.2'
+  APP_VERSION: '0.1.1'
 
 jobs:
   cli-linux:

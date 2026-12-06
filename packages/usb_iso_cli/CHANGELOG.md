@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2
+
+- macOS raw Linux/hybrid write no longer fails after a successful write when
+  `F_FULLFSYNC` returns ENOTTY on the authopen disk FD (core 1.4.1)
+
 ## 1.3.1
 
 - `list` prints the bus type (USB, SD, …) after the size

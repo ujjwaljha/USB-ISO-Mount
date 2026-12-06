@@ -155,7 +155,7 @@ With `-SecondIso` the script runs the multiboot dry-run from step 7 and then the
 Production builds (release/optimized) are published on GitHub Releases. Start here:
 
 - **[final/DOWNLOADS.md](final/DOWNLOADS.md)** — download links, checksums, and platform notes
-- **[Releases](https://github.com/ujjwaljha/USB-ISO-Mount/releases)** — binary assets (`v1.3.1` and newer)
+- **[Releases](https://github.com/ujjwaljha/USB-ISO-Mount/releases)** — binary assets (`v1.3.2` and newer)
 
 | Platform | CLI | GUI |
 | --- | --- | --- |
