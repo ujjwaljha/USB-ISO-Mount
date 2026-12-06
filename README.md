@@ -171,6 +171,7 @@ Rebuild locally with `./scripts/build_release_cli.sh` and (on macOS/Windows) `./
 - [`packages/usb_iso_core`](packages/usb_iso_core/) — USB detection, ISO mount, write pipeline (includes a GPLv3 GRUB EFI image under `lib/src/assets/grub/`)
 - [`packages/usb_iso_cli`](packages/usb_iso_cli/) — `usb_iso` CLI (macOS, Windows; Linux best-effort)
 - [`final/`](final/) — production download index and per-platform notes (binaries live on Releases)
+- [`branding/`](branding/) — app icon master artwork (USB + ISO mark)
 - [`scripts/`](scripts/) — GRUB rebuild, Windows first-run helper, and release packaging scripts
 
 ## Safety

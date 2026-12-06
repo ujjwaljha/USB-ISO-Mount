@@ -10,9 +10,9 @@ Production builds for **USB ISO Mount**. Binaries are published as [GitHub Relea
 | Linux arm64 | CLI (`usb_iso`) | [usb_iso-1.3.1-linux-arm64.tar.gz](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-linux-arm64.tar.gz) | `aa310a27e6db14fdd0fcd090800092d4cfb7f33609fee36c1efe80be49ae19e9` |
 | Linux arm | CLI (`usb_iso`) | [usb_iso-1.3.1-linux-arm.tar.gz](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-linux-arm.tar.gz) | `9e8636efbbbd4d33c63c5bba73873df71ec6d8c3a3c8cf85e428b4ef4434819d` |
 | Windows x64 | CLI (`usb_iso`) | [usb_iso-1.3.1-windows-x64.zip](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-windows-x64.zip) | `93880d6c25be7e39cbed4188756b3a473909cf2abcb5ad208f65fdf8a9494625` |
-| Windows x64 | GUI (`USBISOMount`) | [usb_iso_mount-0.1.0-windows-x64.zip](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso_mount-0.1.0-windows-x64.zip) | `82590f4f7d84060266660a9109a427766cc10c851872dc27a79197102479a693` |
+| Windows x64 | GUI (`USBISOMount`) | [usb_iso_mount-0.1.0-windows-x64.zip](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso_mount-0.1.0-windows-x64.zip) | `17d8f8cac0bc8c27957349302a832591d01e11436e24560e8ed031ba86570a3b` |
 | macOS arm64 | CLI (`usb_iso`) | [usb_iso-1.3.1-macos-arm64.tar.gz](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso-1.3.1-macos-arm64.tar.gz) | `efa386eee6a925daad79245f9527972f0daaa7197f1dac1e2b38a18b48b0f2c8` |
-| macOS arm64 | GUI (`USB ISO Mount.app`) | [usb_iso_mount-0.1.0-macos-arm64.zip](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso_mount-0.1.0-macos-arm64.zip) | `4c0d7c3d67b70f85b5573e898673841e8533f2803d7daaa44307af3b5ec9559b` |
+| macOS arm64 | GUI (`USB ISO Mount.app`) | [usb_iso_mount-0.1.0-macos-arm64.zip](https://github.com/ujjwaljha/USB-ISO-Mount/releases/download/v1.3.1/usb_iso_mount-0.1.0-macos-arm64.zip) | `ff0cc200e60f50b5410fbb96a82aaa074296d625374929a350a31d11d5be1785` |
 
 Checksum files on the release: `SHA256SUMS-linux.txt`, `SHA256SUMS-windows-cli.txt`, `SHA256SUMS-windows-app.txt`, `SHA256SUMS-macos-cli.txt`, `SHA256SUMS-macos-app.txt`. Linux sums are also in [`final/linux/SHA256SUMS.txt`](linux/SHA256SUMS.txt).
 
